@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who's Who?</title>
+<style>
+:root{--paper:#FFFFF0;--yellow:#FFD700;--blue:#87CEEB;--red:#DC143C;--olive:#808000;--brown:#A0826D;--black:#000;--white:#FFF;--gray:#666;--light:#E8E8E0;--green:#2E7D32}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--paper);color:var(--black);line-height:1.5;min-height:100vh;-webkit-text-size-adjust:100%}
+.loading-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s}
+.loading-screen.done{opacity:0;pointer-events:none}
+.loading-title{font-size:36px;font-weight:bold;letter-spacing:2px;margin-bottom:8px}
+.loading-title span{color:var(--red)}
+.loading-sub{font-size:16px;color:var(--brown);font-style:italic;margin-bottom:24px}
+.loading-bar-wrap{width:240px;height:14px;background:var(--light);border:2px solid var(--black);border-radius:7px;overflow:hidden}
+.loading-bar-fill{height:100%;background:var(--olive);width:0%;transition:width .3s}
+.loading-pct{font:bold 14px 'Courier New',monospace;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 28px;border:2px solid var(--black);border-radius:24px;font-family:inherit;font-size:16px;font-weight:bold;cursor:pointer;min-height:48px;transition:transform .15s,box-shadow .15s;text-decoration:none}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn-primary{background:var(--yellow);color:var(--black)}
+.btn-secondary{background:var(--white);color:var(--black)}
+.btn-olive{background:var(--olive);color:var(--white)}
+.btn-blue{background:var(--blue);color:var(--black)}
+.btn-block{display:flex;width:100%}
+.btn-sm{padding:8px 16px;font-size:14px;border-radius:16px;min-height:44px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.header{background:var(--paper);border-bottom:3px solid var(--black);padding:10px 16px;position:sticky;top:0;z-index:100}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:22px;font-weight:bold;letter-spacing:1px}
+.logo span{color:var(--red)}
+.timer{font:bold 18px 'Courier New',monospace;background:var(--light);padding:4px 12px;border:2px solid var(--black);border-radius:8px}
+.welcome{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);padding:24px 16px}
+.welcome-card{max-width:480px;width:100%;text-align:center;background:var(--white);border:2px solid var(--black);border-radius:16px;padding:32px 24px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.welcome-title{font-size:48px;font-weight:bold;letter-spacing:2px;margin-bottom:4px}
+.welcome-title span{color:var(--red)}
+.welcome-sub{font-size:18px;color:var(--brown);font-style:italic;margin-bottom:20px}
+.instructions{background:var(--light);border:2px solid var(--black);border-radius:12px;padding:14px;text-align:left;font-size:15px;margin-bottom:24px;line-height:1.6}
+.form-group{margin-bottom:16px;text-align:left}
+.form-label{display:block;font-weight:bold;margin-bottom:4px;font-size:15px}
+.form-input{width:100%;padding:10px 14px;border:2px solid var(--black);border-radius:8px;font-family:inherit;font-size:16px;background:var(--white);min-height:48px}
+.form-input:focus{outline:3px solid var(--blue);outline-offset:1px}
+.form-error{color:var(--red);font-size:13px;font-weight:bold;margin-top:4px;display:none}
+.privacy{font-size:12px;color:var(--gray);margin-top:12px;background:var(--light);border-radius:8px;padding:8px}
+.game-wrap{max-width:1100px;margin:0 auto;padding:16px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:12px;margin-bottom:16px;border-bottom:2px dashed var(--brown)}
+.progress-wrap{flex:1;min-width:180px}
+.progress-bar{height:12px;background:var(--light);border:2px solid var(--black);border-radius:6px;overflow:hidden}
+.progress-fill{height:100%;background:var(--olive);transition:width .3s;border-radius:4px}
+.progress-text{font-size:13px;font-weight:bold;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding-bottom:90px}
+.card{background:var(--white);border:2px solid var(--black);border-radius:16px;overflow:hidden;transition:transform .15s,box-shadow .15s;position:relative}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.1)}
+.card.answered{border-color:var(--olive)}
+.card.answered::after{content:'\2713';position:absolute;top:8px;right:8px;background:var(--olive);color:var(--white);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;border:2px solid var(--black);z-index:2}
+.card-img{width:100%;aspect-ratio:2/3;background:var(--paper);border-bottom:2px solid var(--black);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.card-num{position:absolute;top:8px;left:8px;background:var(--yellow);border:2px solid var(--black);border-radius:8px;padding:2px 10px;font:bold 14px 'Courier New',monospace;z-index:2}
+.card-body{padding:10px}
+.card-select{width:100%;padding:10px 32px 10px 10px;border:2px solid var(--black);border-radius:8px;font-family:inherit;font-size:14px;background:var(--white);cursor:pointer;min-height:48px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23000' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.card-select:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.clear-btn{background:none;border:none;color:var(--red);font:bold 13px Georgia,serif;cursor:pointer;padding:6px 0;min-height:44px;display:flex;align-items:center}
+.clear-btn:hover{text-decoration:underline}
+.submit-bar{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:3px solid var(--black);padding:12px 16px;z-index:99;display:flex;align-items:center;justify-content:center;gap:12px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:var(--paper);border:3px solid var(--black);border-radius:16px;padding:28px;max-width:440px;width:100%}
+.modal-title{font-size:20px;margin-bottom:10px}
+.modal-actions{display:flex;gap:12px;margin-top:20px;justify-content:flex-end;flex-wrap:wrap}
+.results{max-width:640px;margin:0 auto;padding:24px 16px;text-align:center}
+.score-big{font:bold 64px 'Courier New',monospace}
+.score-detail{font-size:17px;color:var(--gray);margin-top:4px}
+.badge{display:inline-block;padding:12px 28px;border:3px solid var(--black);border-radius:24px;font-size:20px;font-weight:bold;margin:16px 0}
+.badge-champion{background:var(--yellow)}
+.badge-expert{background:var(--blue)}
+.badge-detective{background:var(--olive);color:var(--white)}
+.badge-getting{background:var(--brown);color:var(--white)}
+.badge-exploring{background:var(--light)}
+.results-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.review{margin-top:28px;text-align:left}
+.review h3{font-size:18px;margin-bottom:12px;text-align:center}
+.review-item{display:flex;align-items:center;gap:14px;padding:12px;border:2px solid var(--black);border-radius:12px;margin-bottom:10px;background:var(--white)}
+.review-item.correct{border-left:6px solid var(--olive)}
+.review-item.wrong{border-left:6px solid var(--red)}
+.review-icon{width:56px;height:56px;border-radius:8px;background:var(--paper);border:1px solid var(--black);overflow:hidden;flex-shrink:0}
+.review-icon img{width:100%;height:100%;object-fit:cover}
+.review-info{flex:1;font-size:14px}
+.review-info strong{display:block;font-size:15px}
+.review-status{font-weight:bold;font-size:13px;margin-top:2px}
+.review-status.ok{color:var(--olive)}
+.review-status.no{color:var(--red)}
+.submit-status{font-size:13px;margin-top:12px;padding:8px;border-radius:8px}
+.submit-status.success{background:#e8f5e9;color:var(--green)}
+.submit-status.error{background:#fce4ec;color:var(--red)}
+.submit-status.sending{background:var(--light);color:var(--gray)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--black);color:var(--white);padding:10px 22px;border-radius:12px;font-size:14px;font-weight:bold;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:600px){
+  .welcome-title{font-size:32px}
+  .welcome-sub{font-size:15px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+  .card-body{padding:8px}
+  .card-num{font-size:12px;padding:2px 6px}
+  .card-select{font-size:13px;padding:8px 28px 8px 8px}
+  .score-big{font-size:48px}
+  .logo{font-size:18px}
+  .review-item{gap:10px;padding:10px}
+  .review-icon{width:44px;height:44px}
+}
+</style>
+</head>
+<body>
+<div id="loading" class="loading-screen">
+  <div class="loading-title">Who's <span>Who</span>?</div>
+  <div class="loading-sub">Loading characters...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar-fill" id="loadBar"></div></div>
+  <div class="loading-pct" id="loadPct">0%</div>
+</div>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true"><div class="modal-box" id="modal-box"></div></div>
+<script>
+(function(){
+'use strict';
+
+// ============================================================
+// CONFIGURATION - Update these two things:
+// 1. IMAGE_BASE: Your S3 bucket URL where images are hosted
+// 2. PEOPLE: The filename for each person's image
+// ============================================================
+var WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyU3s0SQfkKuL5JYRrokn3USyDIX8eAl4JzBbSXpzhDFeXY0ku8ZLnEL2XyGxy3I-_xCQ/exec";
+
+// CHANGE THIS to your S3 bucket URL (with trailing slash)
+var IMAGE_BASE = "images/";
+
+// All 21 characters - just update the "img" filename if needed
+var PEOPLE = [
+    {id:"p1",  name:"Aaron Slaughter",     img: IMAGE_BASE + "Aaron Slaughter.png"},
+    {id:"p2",  name:"Archer May",           img: IMAGE_BASE + "Archer May.png"},
+    {id:"p3",  name:"Jessica Ballew",       img: IMAGE_BASE + "Ballew JEssica.png"},
+    {id:"p4",  name:"Charles Peterson",     img: IMAGE_BASE + "Charles Peterson.jpg"},
+    {id:"p5",  name:"Daren Hutschow",       img: IMAGE_BASE + "Daren Hutschow.jpg"},
+    {id:"p6",  name:"Dawn Janacek",         img: IMAGE_BASE + "Dawn Janacek.png"},
+    {id:"p7",  name:"Eric Baker",           img: IMAGE_BASE + "Eric Baker.png"},
+    {id:"p8",  name:"Gloria Richardson",    img: IMAGE_BASE + "Gloria Richardson.png"},
+    {id:"p9",  name:"Heather Perez",        img: IMAGE_BASE + "Heather Perez.jpg"},
+    {id:"p10", name:"Janet Leisiner",       img: IMAGE_BASE + "Janet Leisiner.jpg"},
+    {id:"p11", name:"John Kelley",          img: IMAGE_BASE + "John Kelley.jpg"},
+    {id:"p12", name:"Jon Whitney",          img: IMAGE_BASE + "Jon Whitney.png"},
+    {id:"p13", name:"Joseph Ortega",        img: IMAGE_BASE + "Joseph Ortega.jpeg"},
+    {id:"p14", name:"Lindsey Wilson",       img: IMAGE_BASE + "Lindsey Wilson.png"},
+    {id:"p15", name:"Liz Kisamore",         img: IMAGE_BASE + "Liz Kisamore.jpg"},
+    {id:"p16", name:"Mark Sifuentes",       img: IMAGE_BASE + "Mark Sifuentes.png"},
+    {id:"p17", name:"Mjr. Jodi Tullos",     img: IMAGE_BASE + "Mjr. Jodi Tullos.jpg"},
+    {id:"p18", name:"Regina Sutton",        img: IMAGE_BASE + "Regina Sutton.png"},
+    {id:"p19", name:"Sarah Perales",        img: IMAGE_BASE + "Sarah Perales.jpg"},
+    {id:"p20", name:"Stephanie Erlewine",   img: IMAGE_BASE + "Stephanie Erlewine.png"},
+    {id:"p21", name:"Victoria Macha",       img: IMAGE_BASE + "Victoria Macha.png"}
+];
+// ============================================================
+
+var TOTAL = PEOPLE.length;
+var state = {screen:'welcome',playerName:'',guesses:{},startTime:null,elapsed:0,timerRef:null,shuffledIdxs:null,results:null};
+var $ = function(s){return document.querySelector(s)};
+
+function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t}return b}
+function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+function fmt(sec){return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
+function openModal(h){$('#modal-box').innerHTML=h;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+
+function initLoading(){
+  var loaded=0;var total=PEOPLE.length;
+  if(total===0){finishLoading();return}
+  PEOPLE.forEach(function(p){
+    var i=new window.Image();
+    i.onload=i.onerror=function(){
+      loaded++;var pct=Math.round(loaded/total*100);
+      var bar=$('#loadBar');var pctEl=$('#loadPct');
+      if(bar)bar.style.width=pct+'%';
+      if(pctEl)pctEl.textContent=pct+'%';
+      if(loaded>=total)finishLoading();
+    };i.src=p.img;
+  });
+}
+function finishLoading(){
+  var el=$('#loading');
+  if(el){el.classList.add('done');setTimeout(function(){el.style.display='none'},600)}
+  render();
+}
+function render(){
+  var app=$('#app');
+  if(state.screen==='welcome')renderWelcome(app);
+  else if(state.screen==='game')renderGame(app);
+  else if(state.screen==='results')renderResults(app);
+  window.scrollTo(0,0);
+}
+function renderWelcome(app){
+  if(state.timerRef){clearInterval(state.timerRef);state.timerRef=null}
+  app.innerHTML='<div class="welcome"><div class="welcome-card">'+
+    '<div class="welcome-title">Who\'s <span>Who</span>?</div>'+
+    '<div class="welcome-sub">How well do you know the team?</div>'+
+    '<div class="instructions">Match each cartoon character to the correct team member. Select a name from the dropdown below each image. Each name can only be used once. Submit when you\'ve matched all '+TOTAL+'!</div>'+
+    '<form id="wform" novalidate>'+
+    '<div class="form-group"><label class="form-label" for="pname">Your Name</label>'+
+    '<input class="form-input" type="text" id="pname" required maxlength="40" placeholder="Enter your display name" autocomplete="name">'+
+    '<div class="form-error" id="nerr">Please enter your name to play.</div></div>'+
+    '<button type="submit" class="btn btn-primary btn-block">Start Game \u2192</button></form>'+
+    '<div class="privacy">Your name and score will be recorded. No email or sensitive data is collected.</div>'+
+    '</div></div>';
+  $('#wform').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('#pname').value.trim();
+    if(!name){$('#nerr').style.display='block';$('#pname').focus();return}
+    state.playerName=name;state.guesses={};state.results=null;
+    state.shuffledIdxs=shuffle(Array.from({length:TOTAL},function(_,i){return i}));
+    state.startTime=Date.now();state.elapsed=0;state.screen='game';render();
+  });
+}
+function renderGame(app){
+  var idxs=state.shuffledIdxs;
+  var answered=Object.keys(state.guesses).length;
+  var pct=Math.round(answered/TOTAL*100);
+  var sortedNames=PEOPLE.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  var h='<header class="header"><div class="header-inner">'+
+    '<div class="logo">Who\'s <span>Who</span>?</div>'+
+    '<div class="timer" id="timer">'+fmt(state.elapsed)+'</div>'+
+    '</div></header>'+
+    '<div class="game-wrap">'+
+    '<div class="toolbar"><div class="progress-wrap">'+
+    '<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
+    '<div class="progress-text">'+answered+' of '+TOTAL+' answered</div></div></div>'+
+    '<div class="grid">';
+  for(var ci=0;ci<idxs.length;ci++){
+    var idx=idxs[ci];var p=PEOPLE[idx];var ck='c'+idx;
+    var sel=state.guesses[ck]||'';var isAns=!!sel;
+    h+='<div class="card'+(isAns?' answered':'')+'">'+
+      '<div class="card-img"><div class="card-num">#'+('0'+(ci+1)).slice(-2)+'</div>'+
+      '<img src="'+p.img+'" alt="Character '+(ci+1)+'" loading="lazy"></div>'+
+      '<div class="card-body">'+
+      '<select class="card-select" data-ckey="'+ck+'">'+
+      '<option value="">\u2014 Choose a name \u2014</option>';
+    for(var ni=0;ni<sortedNames.length;ni++){
+      var sp=sortedNames[ni];
+      h+='<option value="'+sp.id+'"'+(sel===sp.id?' selected':'')+'>'+esc(sp.name)+'</option>';
+    }
+    h+='</select>';
+    if(isAns)h+='<button class="clear-btn" data-clear="'+ck+'">\u2715 Clear</button>';
+    h+='</div></div>';
+  }
+  h+='</div></div>'+
+    '<div class="submit-bar"><button class="btn btn-primary" id="submitBtn"'+(answered<TOTAL?' disabled':'')+'>'+
+    (answered===TOTAL?'\u2713 Submit Answers':'Submit ('+answered+'/'+TOTAL+')')+'</button></div>';
+  app.innerHTML=h;
+  if(state.timerRef)clearInterval(state.timerRef);
+  state.timerRef=setInterval(function(){
+    state.elapsed=Math.floor((Date.now()-state.startTime)/1000);
+    var t=$('#timer');if(t)t.textContent=fmt(state.elapsed);
+  },1000);
+  var sels=document.querySelectorAll('.card-select');
+  for(var si=0;si<sels.length;si++){
+    sels[si].addEventListener('change',function(){
+      var ckey=this.getAttribute('data-ckey');var pid=this.value;
+      if(!pid){delete state.guesses[ckey];render();return}
+      var existing=null;var keys=Object.keys(state.guesses);
+      for(var k=0;k<keys.length;k++){
+        if(state.guesses[keys[k]]===pid&&keys[k]!==ckey){existing=keys[k];break}
+      }
+      if(existing){
+        var exIdx=parseInt(existing.replace('c',''));
+        var exNum=state.shuffledIdxs.indexOf(exIdx)+1;
+        var pName='';
+        for(var pi=0;pi<PEOPLE.length;pi++){if(PEOPLE[pi].id===pid){pName=PEOPLE[pi].name;break}}
+        openModal('<div class="modal-title">Name Already Assigned</div>'+
+          '<p><strong>'+esc(pName)+'</strong> is currently assigned to <strong>Character #'+('0'+exNum).slice(-2)+'</strong>.</p>'+
+          '<p style="margin-top:8px;color:var(--gray)">Move this selection here instead?</p>'+
+          '<div class="modal-actions">'+
+          '<button class="btn btn-secondary btn-sm" onclick="document.ww.cancelMove(\''+ckey+'\')">Cancel</button>'+
+          '<button class="btn btn-primary btn-sm" onclick="document.ww.confirmMove(\''+ckey+'\',\''+pid+'\',\''+existing+'\')">Move Here</button></div>');
+        return;
+      }
+      state.guesses[ckey]=pid;toast('Selection saved');render();
+    });
+  }
+  var clrs=document.querySelectorAll('[data-clear]');
+  for(var cli=0;cli<clrs.length;cli++){
+    clrs[cli].addEventListener('click',function(){
+      delete state.guesses[this.getAttribute('data-clear')];toast('Selection cleared');render();
+    });
+  }
+  var sb=$('#submitBtn');
+  if(sb)sb.addEventListener('click',function(){
+    if(Object.keys(state.guesses).length<TOTAL){toast('Answer all characters first!');return}
+    openModal('<div class="modal-title">Submit Your Answers?</div>'+
+      '<p>You\'ve matched all <strong>'+TOTAL+'</strong> characters. Once submitted, you can\'t change your answers.</p>'+
+      '<div class="modal-actions">'+
+      '<button class="btn btn-secondary btn-sm" onclick="document.ww.closeModal()">Go Back</button>'+
+      '<button class="btn btn-primary btn-sm" onclick="document.ww.submitGame()">Submit Now</button></div>');
+  });
+}
+function submitGame(){
+  closeModal();
+  if(state.timerRef){clearInterval(state.timerRef);state.timerRef=null}
+  state.elapsed=Math.floor((Date.now()-state.startTime)/1000);
+  var score=0;var details=[];
+  for(var i=0;i<TOTAL;i++){
+    var ckey='c'+i;var picked=state.guesses[ckey]||null;
+    var correctId=PEOPLE[i].id;var correct=picked===correctId;
+    if(correct)score++;
+    var pickedName='\u2014';
+    for(var pi=0;pi<PEOPLE.length;pi++){if(PEOPLE[pi].id===picked){pickedName=PEOPLE[pi].name;break}}
+    details.push({idx:i,pickedId:picked,pickedName:pickedName,correctName:PEOPLE[i].name,correct:correct,img:PEOPLE[i].img});
+  }
+  var pctScore=Math.round(score/TOTAL*100);
+  var badge,badgeCls;
+  if(pctScore===100){badge="Who's Who Champion";badgeCls='badge-champion'}
+  else if(pctScore>=80){badge='Team Expert';badgeCls='badge-expert'}
+  else if(pctScore>=60){badge='Great Detective';badgeCls='badge-detective'}
+  else if(pctScore>=40){badge='Getting to Know the Team';badgeCls='badge-getting'}
+  else{badge='Keep Exploring';badgeCls='badge-exploring'}
+  state.results={score:score,total:TOTAL,pct:pctScore,badge:badge,badgeCls:badgeCls,details:details,time:state.elapsed};
+  var payload={Timestamp:new Date().toISOString(),PlayerName:state.playerName,Score:score,TotalPossible:TOTAL,Percentage:pctScore,Badge:badge,CompletionSeconds:state.elapsed};
+  for(var di=0;di<state.shuffledIdxs.length;di++){
+    var dIdx=state.shuffledIdxs[di];var dKey='c'+dIdx;
+    var gName='\u2014';var gId=state.guesses[dKey]||null;
+    if(gId){for(var gp=0;gp<PEOPLE.length;gp++){if(PEOPLE[gp].id===gId){gName=PEOPLE[gp].name;break}}}
+    payload['Char'+(di+1)+'_Guess']=gName;
+  }
+  state.screen='results';render();
+  var statusEl=$('#submitStatus');
+  if(statusEl){statusEl.className='submit-status sending';statusEl.textContent='Saving your results...'}
+  fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(function(){var s=$('#submitStatus');if(s){s.className='submit-status success';s.textContent='\u2713 Results saved successfully!'}})
+  .catch(function(){var s=$('#submitStatus');if(s){s.className='submit-status error';s.textContent='\u26A0 Could not save results. Your score is still shown above.'}});
+}
+function renderResults(app){
+  var r=state.results;
+  var h='<header class="header"><div class="header-inner">'+
+    '<div class="logo">Who\'s <span>Who</span>?</div>'+
+    '<div style="font-size:14px;color:var(--gray)">'+esc(state.playerName)+'</div>'+
+    '</div></header>'+
+    '<div class="results">'+
+    '<div class="score-big">'+r.score+'/'+r.total+'</div>'+
+    '<div class="score-detail">'+r.pct+'% correct \u00B7 '+fmt(r.time)+'</div>'+
+    '<div class="badge '+r.badgeCls+'">'+esc(r.badge)+'</div>'+
+    '<p style="margin-top:16px;font-size:16px;color:var(--gray)">Thanks for playing, '+esc(state.playerName)+'! \uD83C\uDF89</p>'+
+    '<div id="submitStatus" class="submit-status sending">Saving your results...</div>'+
+    '<div class="results-actions">'+
+    '<button class="btn btn-olive btn-sm" id="toggleReview">\uD83D\uDCCB Review Answers</button>'+
+    '<button class="btn btn-blue btn-sm" id="playAgain">\uD83D\uDD04 Play Again</button></div>'+
+    '<div class="review" id="reviewSection" style="display:none"><h3>Answer Review</h3>';
+  for(var ri=0;ri<state.shuffledIdxs.length;ri++){
+    var rIdx=state.shuffledIdxs[ri];var d=null;
+    for(var di=0;di<r.details.length;di++){if(r.details[di].idx===rIdx){d=r.details[di];break}}
+    if(!d)continue;
+    h+='<div class="review-item '+(d.correct?'correct':'wrong')+'">'+
+      '<div class="review-icon"><img src="'+d.img+'" alt=""></div>'+
+      '<div class="review-info"><strong>#'+('0'+(ri+1)).slice(-2)+'</strong> '+
+      'Your guess: <strong>'+esc(d.pickedName)+'</strong><br>'+
+      'Correct: <strong>'+esc(d.correctName)+'</strong>'+
+      '<div class="review-status '+(d.correct?'ok':'no')+'">'+(d.correct?'\u2713 Correct':'\u2717 Incorrect')+'</div>'+
+      '</div></div>';
+  }
+  h+='</div></div>';
+  app.innerHTML=h;
+  $('#toggleReview').addEventListener('click',function(){
+    var s=$('#reviewSection');
+    s.style.display=s.style.display==='none'?'block':'none';
+    this.textContent=s.style.display==='none'?'\uD83D\uDCCB Review Answers':'\uD83D\uDCCB Hide Review';
+  });
+  $('#playAgain').addEventListener('click',function(){state.screen='welcome';render()});
+}
+document.ww={
+  closeModal:closeModal,
+  cancelMove:function(ckey){closeModal();render()},
+  confirmMove:function(ckey,pid,oldKey){closeModal();delete state.guesses[oldKey];state.guesses[ckey]=pid;toast('Selection moved');render()},
+  submitGame:submitGame
+};
+initLoading();
+})();
+</script>
+</body>
+</html>
+
